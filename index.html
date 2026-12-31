@@ -1616,8 +1616,8 @@ window.STUDIO_DATA = {
       sendBoxSub: "اختار الطريقة الأنسب ليك: لو العميل بيملاه من موبايله يبعته مباشرةً بضغطة زرار على واتساب أو إيميل م. وسام — ولو قاعدين مع بعض في الميتنج تقدر تحفظه PDF فاخر بالصور والتوقيع!",
       sendWaTitle: "إرسال مباشر على واتساب م. وسام",
       sendWaSub: "بيفتح واتساب جاهز بكل تفاصيل العميل وموجّه لرقم م. وسام (01094689740) — ضغطة إرسال واحدة بس!",
-      sendEmailTitle: "إرسال التقرير أوتوماتيك للإيميل",
-      sendEmailSub: "بيبعت التقرير كامل أوتوماتيك على wessamgamal3544@gmail.com في الخلفية بدون أي خطوات (متاح أونلاين).",
+      sendEmailTitle: "إرسال التقرير على إيميل م. وسام",
+      sendEmailSub: "بيفتح الإيميل جاهز بالتقرير الكامل وموجّه لـ wessamgamal3544@gmail.com — ضغطة إرسال واحدة!",
       sendPdfTitle: "حفظ / طباعة PDF فاخر بالصور",
       sendPdfSub: "ملف A4 كامل بصور الستايلات والخامات وتوقيع العميل — جاهز للحفظ أو الإرسال على واتساب.",
       dnaEyebrow: "بصمة التصميم المعتمدة · CLIENT DESIGN DNA",
@@ -1641,8 +1641,8 @@ window.STUDIO_DATA = {
       toastDemo: "تم تحميل مثال عميل تجريبي كامل ✓",
       toastNew: "تم فتح استمارة عميل جديد ✓",
       emailSending: "جاري إرسال التقرير إلى إيميل م. وسام...",
-      emailSentOk: "✅ تم إرسال التقرير بنجاح إلى إيميل م. وسام جمال (wessamgamal3544@gmail.com)!",
-      emailNeedOnline: "⚠️ الإرسال الأوتوماتيك للإيميل يشتغل لما ترفع الموقع أونلاين (على Netlify Drop). حالياً استخدم زرار الواتساب المباشر أو احفظه PDF!",
+      emailSentOk: "✅ تم تجهيز الإيميل بالتقرير كامل وموجّه إلى wessamgamal3544@gmail.com!",
+      emailNeedOnline: "✅ تم فتح تطبيق الإيميل بالتقرير جاهز لـ wessamgamal3544@gmail.com (وتم نسخ نسخة احتياطية)!",
       savedModalTitle: "سجل ملفات العملاء المحفوظة",
       importJson: "استيراد ملف JSON",
       noSaved: "مفيش عملاء محفوظين لسه — احفظ أول عميل وهيظهر هنا.",
@@ -1794,8 +1794,8 @@ window.STUDIO_DATA = {
       sendBoxSub: "Filling remotely? Send directly via WhatsApp or Automatic Email in one tap. In a live meeting? Export the illustrated A4 PDF with digital signature!",
       sendWaTitle: "Send Directly to Wessam's WhatsApp",
       sendWaSub: "Opens WhatsApp pre-filled with the full report addressed to +20 109 468 9740 — just tap Send!",
-      sendEmailTitle: "Auto-Email Report to Studio Inbox",
-      sendEmailSub: "Silently emails the structured brief directly to wessamgamal3544@gmail.com (works when hosted online).",
+      sendEmailTitle: "Send Report to Studio Email",
+      sendEmailSub: "Opens your mail app pre-filled with the full brief addressed to wessamgamal3544@gmail.com — one tap to send!",
       sendPdfTitle: "Save / Print Luxury Visual PDF",
       sendPdfSub: "Branded A4 PDF featuring style photos, material swatches, room specs & client signature.",
       dnaEyebrow: "APPROVED CLIENT DESIGN DNA",
@@ -1819,8 +1819,8 @@ window.STUDIO_DATA = {
       toastDemo: "Sample client brief loaded ✓",
       toastNew: "Started a fresh client brief ✓",
       emailSending: "Sending report directly to Wessam's inbox...",
-      emailSentOk: "✅ Report sent automatically to Wessam Gamal (wessamgamal3544@gmail.com)!",
-      emailNeedOnline: "⚠️ Automatic Email requires hosting online (e.g. Netlify Drop). Offline, use Direct WhatsApp or Save PDF!",
+      emailSentOk: "✅ Email draft opened pre-filled to wessamgamal3544@gmail.com!",
+      emailNeedOnline: "✅ Email opened pre-filled to wessamgamal3544@gmail.com (full report also copied)!",
       savedModalTitle: "Saved Client Briefs",
       importJson: "Import JSON File",
       noSaved: "No saved client briefs yet — save your first client to see it here.",
@@ -3603,48 +3603,24 @@ window.STUDIO_DATA = {
     showToast(state.lang === "ar" ? "📲 جاري فتح واتساب م. وسام (01094689740) بالتقرير جاهز!" : "📲 Opening WhatsApp to Wessam (+20 109 468 9740)!");
   }
 
-  async function sendAutoEmail() {
+  function sendAutoEmail() {
+    launchGoldCelebration();
     const banner = document.getElementById("emailStatusBanner");
-    if (window.location.protocol === "file:") {
-      banner.className = "email-status-banner err";
-      banner.textContent = T("emailNeedOnline");
-      return;
-    }
-    banner.className = "email-status-banner ok";
-    banner.textContent = T("emailSending");
-    const payload = {
-      _subject: `New Residential Design Brief [${state.id}] — ${state.clientName || "Client"}`,
-      _template: "table",
-      _captcha: "false",
-      Brief_ID: state.id,
-      Client_Name: state.clientName || "—",
-      Phone_WhatsApp: state.clientPhone || "—",
-      Email: state.clientEmail || "—",
-      Property: `${findLabel(D.propertyTypes, state.propertyType)} | ${state.areaSqm || "—"} m² | H: ${state.ceilingHeight || "—"}m | ${state.location || "—"}`,
-      Delivery_Budget: `${findLabel(D.deliveryStates, state.deliveryState)} | ${findLabel(D.budgetRanges, state.budgetRange)}`,
-      Decision_Maker: `${findLabel(D.decisionMakers, state.decisionMaker)} (${state.partnerAlignment}/5)`,
-      Design_DNA: buildDnaHeadline(),
-      Palette_Lighting: `${findLabel(D.palettes, state.palette)} + ${findLabel(D.accents, state.accentColor)} | ${findLabel(D.kelvinOptions, state.kelvin)}`,
-      Materials: `Rec: ${findLabel(D.materials.flooring, state.flooring.reception)} | Bed: ${findLabel(D.materials.flooring, state.flooring.bedrooms)} | Bath: ${findLabel(D.materials.flooring, state.flooring.bathrooms)} | Walls: ${findMultiLabels(D.materials.walls, state.walls)}`,
-      Technical_MEP: `AC: ${findLabel(D.acTypes, state.acType)} | Ceiling: ${findLabel(allCeilingList(), state.ceilingType)} | Doors: ${findLabel(D.doorStyles, state.doorStyle)} | Smart: ${findLabel(D.smartLevels, state.smartLevel)}`,
-      Full_Detailed_Report: buildFullTextReport()
-    };
-
+    const subject = `Residential Design Brief [${state.id}] — ${state.clientName || "Client"} (${state.location || "Egypt"})`;
+    const body = buildFullTextReport();
+    // Copy full report as bonus backup
     try {
-      const resp = await fetch(`https://formsubmit.co/ajax/${D.studio.email}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify(payload)
-      });
-      if (!resp.ok) throw new Error("HTTP " + resp.status);
-      launchGoldCelebration();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(body);
+      }
+    } catch (_) {}
+    const mailtoUrl = `mailto:${D.studio.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    window.location.href = mailtoUrl;
+    if (banner) {
       banner.className = "email-status-banner ok";
       banner.textContent = T("emailSentOk");
-      showToast(T("emailSentOk"));
-    } catch (_) {
-      banner.className = "email-status-banner err";
-      banner.textContent = T("emailNeedOnline");
     }
+    showToast(T("emailSentOk"));
   }
 
   function renderStep8() {
